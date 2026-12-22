@@ -62,11 +62,17 @@ function PasoCantidad({
   nombreEstacion: string | null;
   onGenerar: (cantidad: number) => Promise<void>;
 }) {
-  const [cantidad, setCantidad] = useState(0);
+  const [cantidadTexto, setCantidadTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const cantidad = Number(cantidadTexto || "0");
 
-  function sumar(d: number) {
-    setCantidad((c) => Math.max(0, c + d));
+  function tocarDigito(d: string) {
+    if (cantidadTexto.length >= 4) return;
+    setCantidadTexto((c) => (c === "0" ? d : c + d));
+  }
+
+  function borrar() {
+    setCantidadTexto((c) => c.slice(0, -1));
   }
 
   return (
@@ -89,31 +95,16 @@ function PasoCantidad({
 
         <p className="mb-8 text-center font-display text-6xl font-bold tabular-nums text-brand-tinta">{cantidad}</p>
 
-        <div className="grid grid-cols-4 gap-2">
-          <button
-            onClick={() => sumar(-1)}
-            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-          >
-            −1
-          </button>
-          <button
-            onClick={() => sumar(1)}
-            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-          >
-            +1
-          </button>
-          <button
-            onClick={() => sumar(5)}
-            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-          >
-            +5
-          </button>
-          <button
-            onClick={() => sumar(10)}
-            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-          >
-            +10
-          </button>
+        <div className="mt-auto grid grid-cols-3 gap-2">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "⌫"].map((d) => (
+            <button
+              key={d}
+              onClick={() => (d === "⌫" ? borrar() : tocarDigito(d))}
+              className="tap rounded-xl bg-superficieMedia py-5 text-2xl font-medium text-brand-tinta active:bg-neutral-200"
+            >
+              {d}
+            </button>
+          ))}
         </div>
 
         <button
