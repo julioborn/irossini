@@ -10,7 +10,11 @@ export default async function ReciclajePage() {
 
   if (!user) redirect("/login");
 
-  const { data: playero } = await supabase.from("playeros").select("estacion_id").eq("id", user.id).single();
+  const { data: playero } = await supabase
+    .from("playeros")
+    .select("nombre, estacion:estaciones(nombre)")
+    .eq("id", user.id)
+    .single();
 
   if (!playero) {
     return (
@@ -22,5 +26,7 @@ export default async function ReciclajePage() {
     );
   }
 
-  return <PanelReciclaje />;
+  const estacion = playero.estacion as unknown as { nombre: string } | null;
+
+  return <PanelReciclaje nombrePlayero={playero.nombre} nombreEstacion={estacion?.nombre ?? null} />;
 }

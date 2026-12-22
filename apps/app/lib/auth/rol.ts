@@ -32,7 +32,7 @@ export async function resolverRol(supabase: SupabaseClient, userId: string): Pro
 }
 
 export function rutaInicioParaRol(rol: Rol): string {
-  if (rol.tipo === "playero") return "/cobrar";
+  if (rol.tipo === "playero") return "/reciclaje";
   if (rol.tipo === "socio") return "/saldo";
   return "/sin-acceso";
 }

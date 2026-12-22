@@ -2,18 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { IconRecycle } from "@/components/icons";
 
 type Paso =
   | { tipo: "cantidad" }
   | { tipo: "qr"; cantidad: number; transaccionId: string; qrDataUrl: string }
   | { tipo: "resultado"; puntos: number };
 
-export function PanelReciclaje() {
+export function PanelReciclaje({
+  nombrePlayero,
+  nombreEstacion,
+}: {
+  nombrePlayero: string | null;
+  nombreEstacion: string | null;
+}) {
   const [paso, setPaso] = useState<Paso>({ tipo: "cantidad" });
 
   if (paso.tipo === "cantidad") {
     return (
       <PasoCantidad
+        nombrePlayero={nombrePlayero}
+        nombreEstacion={nombreEstacion}
         onGenerar={async (cantidad) => {
           const res = await fetch("/api/reciclaje/crear-canje", {
             method: "POST",
@@ -44,7 +53,15 @@ export function PanelReciclaje() {
   return <PasoResultado puntos={paso.puntos} onNuevoCanje={() => setPaso({ tipo: "cantidad" })} />;
 }
 
-function PasoCantidad({ onGenerar }: { onGenerar: (cantidad: number) => Promise<void> }) {
+function PasoCantidad({
+  nombrePlayero,
+  nombreEstacion,
+  onGenerar,
+}: {
+  nombrePlayero: string | null;
+  nombreEstacion: string | null;
+  onGenerar: (cantidad: number) => Promise<void>;
+}) {
   const [cantidad, setCantidad] = useState(0);
   const [enviando, setEnviando] = useState(false);
 
@@ -53,49 +70,64 @@ function PasoCantidad({ onGenerar }: { onGenerar: (cantidad: number) => Promise<
   }
 
   return (
-    <main className="flex min-h-dvh flex-col px-4 py-6">
-      <h1 className="mb-6 text-center text-lg font-semibold text-neutral-700">¿Cuántas botellas trajo?</h1>
+    <main className="flex min-h-dvh flex-col">
+      <section className="bg-hero-gauge rounded-b-[2rem] px-6 pb-8 pt-8 text-white">
+        <p className="text-sm font-medium text-white/80">
+          Hola{nombrePlayero ? `, ${nombrePlayero}` : ""} 👋
+        </p>
+        <div className="mt-4 flex items-center gap-3">
+          <IconRecycle color="white" size={28} />
+          <div>
+            <p className="font-display text-xl font-bold">Reciclaje de botellas</p>
+            {nombreEstacion && <p className="text-sm text-white/80">{nombreEstacion}</p>}
+          </div>
+        </div>
+      </section>
 
-      <p className="mb-8 text-center font-display text-6xl font-bold tabular-nums text-brand-tinta">{cantidad}</p>
+      <div className="flex flex-1 flex-col px-4 py-6">
+        <h1 className="mb-6 text-center text-lg font-semibold text-neutral-700">¿Cuántas botellas trajo?</h1>
 
-      <div className="grid grid-cols-4 gap-2">
+        <p className="mb-8 text-center font-display text-6xl font-bold tabular-nums text-brand-tinta">{cantidad}</p>
+
+        <div className="grid grid-cols-4 gap-2">
+          <button
+            onClick={() => sumar(-1)}
+            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
+          >
+            −1
+          </button>
+          <button
+            onClick={() => sumar(1)}
+            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
+          >
+            +1
+          </button>
+          <button
+            onClick={() => sumar(5)}
+            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
+          >
+            +5
+          </button>
+          <button
+            onClick={() => sumar(10)}
+            className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
+          >
+            +10
+          </button>
+        </div>
+
         <button
-          onClick={() => sumar(-1)}
-          className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
+          disabled={cantidad <= 0 || enviando}
+          onClick={async () => {
+            setEnviando(true);
+            await onGenerar(cantidad);
+            setEnviando(false);
+          }}
+          className="tap mt-6 rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600 disabled:opacity-40"
         >
-          −1
-        </button>
-        <button
-          onClick={() => sumar(1)}
-          className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-        >
-          +1
-        </button>
-        <button
-          onClick={() => sumar(5)}
-          className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-        >
-          +5
-        </button>
-        <button
-          onClick={() => sumar(10)}
-          className="tap rounded-xl bg-superficieMedia py-5 text-xl font-medium text-brand-tinta active:bg-neutral-200"
-        >
-          +10
+          {enviando ? "Generando QR..." : "Generar QR"}
         </button>
       </div>
-
-      <button
-        disabled={cantidad <= 0 || enviando}
-        onClick={async () => {
-          setEnviando(true);
-          await onGenerar(cantidad);
-          setEnviando(false);
-        }}
-        className="tap mt-6 rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600 disabled:opacity-40"
-      >
-        {enviando ? "Generando QR..." : "Generar QR"}
-      </button>
     </main>
   );
 }
