@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useTapNavigate } from "@/lib/use-tap-navigate";
 import { BrandHeader } from "../brand-header";
 
 const campoTexto =
@@ -11,6 +12,7 @@ const campoTexto =
 
 export default function RegistroPage() {
   const router = useRouter();
+  const { navigate, isPending } = useTapNavigate();
   const [form, setForm] = useState({
     nombre: "",
     apellido: "",
@@ -63,9 +65,8 @@ export default function RegistroPage() {
       consentimiento_datos_el: new Date().toISOString(),
     });
 
-    setCargando(false);
-
     if (socioError) {
+      setCargando(false);
       setError(
         socioError.code === "23505"
           ? "Ya existe una cuenta registrada con ese DNI."
@@ -74,8 +75,10 @@ export default function RegistroPage() {
       return;
     }
 
-    router.push("/saldo");
+    // Igual que en login: no se resetea `cargando` acá para que el botón no
+    // parpadee a habilitado justo cuando arranca la navegación.
     router.refresh();
+    navigate("/saldo");
   }
 
   return (
@@ -165,10 +168,10 @@ export default function RegistroPage() {
 
           <button
             type="submit"
-            disabled={cargando}
-            className="mt-2 rounded-xl bg-brand-green-500 px-4 py-3 font-medium text-white transition active:bg-brand-green-600 disabled:opacity-60"
+            disabled={cargando || isPending}
+            className="tap mt-2 rounded-xl bg-brand-green-500 px-4 py-3 font-medium text-white active:bg-brand-green-600 disabled:opacity-60"
           >
-            {cargando ? "Creando cuenta..." : "Crear cuenta"}
+            {cargando || isPending ? "Creando cuenta..." : "Crear cuenta"}
           </button>
         </form>
 

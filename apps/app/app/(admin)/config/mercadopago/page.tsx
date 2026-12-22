@@ -37,7 +37,7 @@ export default async function ConfigMercadoPagoPage({
       ) : (
         <a
           href="/api/mercadopago/conectar"
-          className="rounded-xl bg-brand-green-500 px-6 py-4 text-lg font-medium text-white active:bg-brand-green-600"
+          className="tap rounded-xl bg-brand-green-500 px-6 py-4 text-lg font-medium text-white active:bg-brand-green-600"
         >
           Conectar cuenta de Mercado Pago
         </a>

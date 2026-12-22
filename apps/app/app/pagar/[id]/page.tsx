@@ -95,7 +95,7 @@ export default function PagarPage({ params }: { params: Promise<{ id: string }> 
       <button
         onClick={confirmarYPagar}
         disabled={procesando}
-        className="mt-10 w-full max-w-sm rounded-xl bg-brand-green-500 px-4 py-4 text-lg font-medium text-white transition active:bg-brand-green-600 disabled:opacity-60"
+        className="tap mt-10 w-full max-w-sm rounded-xl bg-brand-green-500 px-4 py-4 text-lg font-medium text-white active:bg-brand-green-600 disabled:opacity-60"
       >
         {procesando ? "Redirigiendo a Mercado Pago..." : "Confirmar y pagar"}
       </button>

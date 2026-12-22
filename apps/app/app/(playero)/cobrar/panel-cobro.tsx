@@ -85,7 +85,7 @@ function PasoProducto({
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-center text-lg font-semibold text-neutral-700">¿Qué cargó?</h1>
         {esAdmin && (
-          <Link href="/config/mercadopago" className="text-xs font-medium text-brand-green-600 underline">
+          <Link href="/config/mercadopago" className="tap text-xs font-medium text-brand-green-600 underline">
             Config. MP
           </Link>
         )}
@@ -95,7 +95,7 @@ function PasoProducto({
           <button
             key={p.id}
             onClick={() => onElegir(p)}
-            className="rounded-2xl border-2 border-neutral-200 bg-white py-8 text-lg font-semibold text-brand-tinta active:border-brand-green-500 active:bg-brand-green-50"
+            className="tap rounded-2xl border-2 border-neutral-200 bg-white py-8 text-lg font-semibold text-brand-tinta active:border-brand-green-500 active:bg-brand-green-50"
           >
             {p.nombre}
           </button>
@@ -142,7 +142,7 @@ function PasoMonto({
           <button
             key={d}
             onClick={() => (d === "⌫" ? borrar() : tocarDigito(d))}
-            className="rounded-xl bg-superficieMedia py-5 text-2xl font-medium text-brand-tinta active:bg-neutral-200"
+            className="tap rounded-xl bg-superficieMedia py-5 text-2xl font-medium text-brand-tinta active:bg-neutral-200"
           >
             {d}
           </button>
@@ -156,7 +156,7 @@ function PasoMonto({
           await onCobrar(valor);
           setEnviando(false);
         }}
-        className="mt-4 rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600 disabled:opacity-40"
+        className="tap mt-4 rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600 disabled:opacity-40"
       >
         {enviando ? "Generando QR..." : "Cobrar"}
       </button>
@@ -202,7 +202,7 @@ function PasoQr({
 
       <p className="mt-6 text-sm text-neutral-500">Esperando que el cliente escanee y pague...</p>
 
-      <button onClick={onCancelar} className="mt-8 text-sm text-neutral-400 underline">
+      <button onClick={onCancelar} className="tap mt-8 text-sm text-neutral-400 underline">
         Cancelar
       </button>
     </main>
@@ -225,7 +225,7 @@ function PasoResultado({
       </p>
       <button
         onClick={onNuevaVenta}
-        className="mt-10 w-full max-w-xs rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600"
+        className="tap mt-10 w-full max-w-xs rounded-xl bg-brand-green-500 py-5 text-xl font-semibold text-white active:bg-brand-green-600"
       >
         Nueva venta
       </button>

@@ -6,6 +6,7 @@ interface FilaHistorial {
   estado: string;
   creado_el: string;
   estaciones: { nombre: string } | null;
+  transaccion_items: { cantidad: number | null; producto: { tipo: string } | null }[];
 }
 
 export default async function HistorialPage() {
@@ -16,7 +17,7 @@ export default async function HistorialPage() {
 
   const { data } = await supabase
     .from("transacciones")
-    .select("id, monto, estado, creado_el, estaciones(nombre)")
+    .select("id, monto, estado, creado_el, estaciones(nombre), transaccion_items(cantidad, producto:productos(tipo))")
     .eq("socio_id", user?.id)
     .order("creado_el", { ascending: false })
     .limit(50);
@@ -32,30 +33,43 @@ export default async function HistorialPage() {
       )}
 
       <ul className="flex flex-col gap-2">
-        {transacciones.map((t) => (
-          <li
-            key={t.id}
-            className="flex items-center justify-between rounded-2xl bg-superficieMedia px-4 py-4"
-          >
-            <div>
-              <p className="font-medium text-brand-tinta">{t.estaciones?.nombre ?? "Estación"}</p>
-              <p className="text-xs text-neutral-500">
-                {new Date(t.creado_el).toLocaleString("es-AR")} · {ESTADOS[t.estado] ?? t.estado}
+        {transacciones.map((t) => {
+          const esReciclaje = t.transaccion_items?.[0]?.producto?.tipo === "reciclaje_plastico";
+          const cantidad = t.transaccion_items?.[0]?.cantidad ?? 0;
+          const estados = esReciclaje ? ESTADOS_RECICLAJE : ESTADOS_COMBUSTIBLE;
+
+          return (
+            <li
+              key={t.id}
+              className="flex items-center justify-between rounded-2xl bg-superficieMedia px-4 py-4"
+            >
+              <div>
+                <p className="font-medium text-brand-tinta">{t.estaciones?.nombre ?? "Estación"}</p>
+                <p className="text-xs text-neutral-500">
+                  {new Date(t.creado_el).toLocaleString("es-AR")} · {estados[t.estado] ?? t.estado}
+                </p>
+              </div>
+              <p className="font-display font-semibold text-brand-tinta">
+                {esReciclaje ? `♻️ ${cantidad}` : `$${t.monto.toLocaleString("es-AR")}`}
               </p>
-            </div>
-            <p className="font-display font-semibold text-brand-tinta">
-              ${t.monto.toLocaleString("es-AR")}
-            </p>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </main>
   );
 }
 
-const ESTADOS: Record<string, string> = {
+const ESTADOS_COMBUSTIBLE: Record<string, string> = {
   pendiente: "Pendiente de pago",
   aprobada: "Aprobada",
   rechazada: "Rechazada",
   cancelada: "Cancelada",
+};
+
+const ESTADOS_RECICLAJE: Record<string, string> = {
+  pendiente: "Pendiente de confirmar",
+  aprobada: "Acreditado",
+  rechazada: "Rechazado",
+  cancelada: "Cancelado",
 };

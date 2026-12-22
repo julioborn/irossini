@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useTapNavigate } from "@/lib/use-tap-navigate";
 import { BrandHeader } from "../brand-header";
 
 const campoTexto =
@@ -20,6 +21,7 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { navigate, isPending } = useTapNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -33,14 +35,17 @@ function LoginForm() {
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-    setCargando(false);
     if (error) {
+      setCargando(false);
       setError("Email o contraseña incorrectos.");
       return;
     }
 
-    router.push(searchParams.get("next") || "/");
+    // No se resetea `cargando` acá a propósito: el botón se queda en su estado
+    // "Ingresando..." hasta que la transición de navegación termina de verdad,
+    // en vez de parpadear de vuelta a habilitado justo cuando arranca el push.
     router.refresh();
+    navigate(searchParams.get("next") || "/");
   }
 
   return (
@@ -70,10 +75,10 @@ function LoginForm() {
 
           <button
             type="submit"
-            disabled={cargando}
-            className="mt-2 rounded-xl bg-brand-green-500 px-4 py-3 font-medium text-white transition active:bg-brand-green-600 disabled:opacity-60"
+            disabled={cargando || isPending}
+            className="tap mt-2 rounded-xl bg-brand-green-500 px-4 py-3 font-medium text-white active:bg-brand-green-600 disabled:opacity-60"
           >
-            {cargando ? "Ingresando..." : "Ingresar"}
+            {cargando || isPending ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
 

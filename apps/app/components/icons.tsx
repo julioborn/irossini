@@ -47,3 +47,16 @@ export function IconGift({ color = "currentColor", size = 22 }: IconProps) {
     </svg>
   );
 }
+
+export function IconRecycle({ color = "currentColor", size = 22 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" stroke={color} {...base}>
+      <path d="M9.5 3.5 7 8l4 1.3" />
+      <path d="M7 8 10.3 13.5" />
+      <path d="M17.2 9.5 19.5 13.5l-4 1" />
+      <path d="M19.5 13.5 14.3 14.3" />
+      <path d="M13.8 20.5H9.3l-2-3.5" />
+      <path d="M9.3 20.5 11.8 16" />
+    </svg>
+  );
+}

@@ -13,7 +13,8 @@ export type TipoProducto =
   | "gnc"
   | "tienda"
   | "lubricantes"
-  | "otro";
+  | "otro"
+  | "reciclaje_plastico";
 export type TipoCatalogoCanje = "combustible" | "producto" | "voucher";
 export type EstadoCanje = "pendiente" | "confirmado" | "entregado" | "cancelado" | "expirado";
 export type RolStaff = "playero" | "encargado" | "admin_red";
@@ -83,6 +84,7 @@ export interface ReglaAcumulacion {
   producto_id: string | null;
   tipo_producto: TipoProducto | null;
   puntos_por_peso: number;
+  valor_pesos_por_unidad: number | null;
   multiplicador: number;
   dias_vencimiento_puntos: number;
   vigente_desde: string;
@@ -110,6 +112,7 @@ export interface TransaccionItem {
   transaccion_id: string;
   producto_id: string;
   litros: number | null;
+  cantidad: number | null;
   monto: number;
 }
 

@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   const esRutaPublica = RUTAS_PUBLICAS.some((ruta) => pathname.startsWith(ruta));
-  const esPagoIntermediario = pathname.startsWith("/pagar/");
+  const esPagoIntermediario = pathname.startsWith("/pagar/") || pathname.startsWith("/reciclar/");
   const esWebhookOCallback =
     pathname.startsWith("/api/mercadopago/webhook") || pathname.startsWith("/api/mercadopago/callback");
 

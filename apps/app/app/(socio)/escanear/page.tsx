@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTapNavigate } from "@/lib/use-tap-navigate";
 
 const ELEMENT_ID = "lector-qr";
 
 export default function EscanearPage() {
-  const router = useRouter();
+  const { navigate, isPending } = useTapNavigate();
   const [error, setError] = useState<string | null>(null);
+  const [procesando, setProcesando] = useState(false);
   const scannerRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
 
   useEffect(() => {
@@ -40,8 +41,9 @@ export default function EscanearPage() {
 
     try {
       const url = new URL(texto, window.location.origin);
+      setProcesando(true);
       if (url.origin === window.location.origin) {
-        router.push(url.pathname + url.search);
+        navigate(url.pathname + url.search);
       } else {
         window.location.href = url.toString();
       }
@@ -53,7 +55,14 @@ export default function EscanearPage() {
   return (
     <main className="flex flex-col items-center px-6 py-8">
       <h1 className="mb-6 font-display text-xl font-semibold text-brand-tinta">Escanear QR</h1>
-      <div id={ELEMENT_ID} className="w-full max-w-sm overflow-hidden rounded-2xl" />
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl">
+        <div id={ELEMENT_ID} className="w-full" />
+        {(procesando || isPending) && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/90">
+            <p className="text-sm font-medium text-brand-tinta">Procesando...</p>
+          </div>
+        )}
+      </div>
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       <p className="mt-4 max-w-xs text-center text-sm text-neutral-500">
         Apuntá la cámara al QR que te muestra el playero en la isla.

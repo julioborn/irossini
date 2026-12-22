@@ -13,3 +13,14 @@ body {
 input::placeholder {
   color: theme("colors.neutral.400");
 }
+
+/* Feedback táctil consistente: todo elemento tocable se "aprieta" al instante,
+   sin depender de que la navegación o el pedido que dispara termine de resolver. */
+@layer utilities {
+  .tap {
+    transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+  }
+  .tap:active {
+    transform: scale(0.96);
+  }
+}

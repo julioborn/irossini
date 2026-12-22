@@ -40,14 +40,14 @@ export default async function SaldoPage() {
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/escanear"
-            className="flex flex-col items-center gap-2 rounded-2xl border border-neutral-100 bg-white py-5 shadow-sm"
+            className="tap flex flex-col items-center gap-2 rounded-2xl border border-neutral-100 bg-white py-5 shadow-sm active:bg-neutral-50"
           >
             <IconScan color="#78BE20" size={24} />
             <span className="text-sm font-medium text-brand-tinta">Cargar</span>
           </Link>
           <Link
             href="/historial"
-            className="flex flex-col items-center gap-2 rounded-2xl border border-neutral-100 bg-white py-5 shadow-sm"
+            className="tap flex flex-col items-center gap-2 rounded-2xl border border-neutral-100 bg-white py-5 shadow-sm active:bg-neutral-50"
           >
             <IconHistory color="#78BE20" size={24} />
             <span className="text-sm font-medium text-brand-tinta">Historial</span>
