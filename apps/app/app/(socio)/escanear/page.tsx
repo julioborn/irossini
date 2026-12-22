@@ -10,6 +10,22 @@ export default function EscanearPage() {
   const [error, setError] = useState<string | null>(null);
   const [procesando, setProcesando] = useState(false);
   const scannerRef = useRef<import("html5-qrcode").Html5Qrcode | null>(null);
+  const detenidoRef = useRef(false);
+
+  // html5-qrcode puede tirar sincrónicamente ("Cannot stop, scanner is not
+  // running or paused") si se llama stop() dos veces -- una vez al detectar el
+  // QR y otra al desmontar. Un .catch() no alcanza porque el throw ocurre antes
+  // de que exista una Promise para encadenar; por eso además de la guarda con
+  // detenidoRef, se envuelve en try/catch sincrónico.
+  function detenerScannerSeguro() {
+    if (detenidoRef.current) return;
+    detenidoRef.current = true;
+    try {
+      scannerRef.current?.stop().catch(() => {});
+    } catch {
+      // ya estaba detenido
+    }
+  }
 
   useEffect(() => {
     let activo = true;
@@ -31,13 +47,13 @@ export default function EscanearPage() {
 
     return () => {
       activo = false;
-      scannerRef.current?.stop().catch(() => {});
+      detenerScannerSeguro();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function manejarResultado(texto: string) {
-    scannerRef.current?.stop().catch(() => {});
+    detenerScannerSeguro();
 
     try {
       const url = new URL(texto, window.location.origin);

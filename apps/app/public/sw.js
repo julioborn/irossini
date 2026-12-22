@@ -30,6 +30,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Cache-first SOLO para lo que está precacheado (APP_SHELL) -- todo lo
+  // demás (chunks de Next con hash, fuentes, etc.) pasa directo a la red sin
+  // interceptar, para que un fetch fallido ahí no termine en un "network
+  // error response" sin catch para la página.
+  const esAppShell = APP_SHELL.some((ruta) => request.url.endsWith(ruta));
+  if (!esAppShell) return;
+
   event.respondWith(
     caches.match(request).then((cached) => cached || fetch(request))
   );
