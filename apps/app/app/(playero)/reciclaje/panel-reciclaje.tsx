@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { IconRecycle } from "@/components/icons";
+import { IconRecycle, IconHistory } from "@/components/icons";
 
 type Paso =
   | { tipo: "cantidad" }
@@ -78,9 +79,15 @@ function PasoCantidad({
   return (
     <main className="flex min-h-dvh flex-col">
       <section className="bg-hero-gauge rounded-b-[2rem] px-6 pb-8 pt-8 text-white">
-        <p className="text-sm font-medium text-white/80">
-          Hola{nombrePlayero ? `, ${nombrePlayero}` : ""} 👋
-        </p>
+        <div className="flex items-start justify-between">
+          <p className="text-sm font-medium text-white/80">
+            Hola{nombrePlayero ? `, ${nombrePlayero}` : ""} 👋
+          </p>
+          <Link href="/reciclaje/historial" className="tap flex flex-col items-center gap-1 text-white/90">
+            <IconHistory color="white" size={22} />
+            <span className="text-xs">Historial</span>
+          </Link>
+        </div>
         <div className="mt-4 flex items-center gap-3">
           <IconRecycle color="white" size={28} />
           <div>
